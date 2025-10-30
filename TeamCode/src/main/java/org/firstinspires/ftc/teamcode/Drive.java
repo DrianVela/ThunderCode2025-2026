@@ -7,6 +7,7 @@ import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.drivebase.DifferentialDrive;
 import com.seattlesolvers.solverslib.drivebase.MecanumDrive;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
+import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 @TeleOp
@@ -32,6 +33,12 @@ public class Drive extends CommandOpMode {
         motores = new MecanumDrive(motor1, motor2, motor3, motor4);;
 
         controlps4 = new GamepadEx(gamepad1);
+
+        motor1.setInverted(true);
+        motor2.setInverted(true);
+        motor3.setInverted(true);
+        motor4.setInverted(true);
+
 
         motor1.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.BRAKE);
         motor2.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.BRAKE);

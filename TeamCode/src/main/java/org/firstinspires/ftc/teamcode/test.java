@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode;
 
 
 
+import static com.seattlesolvers.solverslib.gamepad.GamepadExExtKt.whenInactive;
+
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -34,7 +36,8 @@ public class test extends CommandOpMode {
 
     Chasis chasis;
 
-    Shooter shot;
+    Leds led;
+
 
     @Override
     public void initialize() {
@@ -43,43 +46,50 @@ public class test extends CommandOpMode {
 
         chasis = new Chasis(hardwareMap);
 
-        shot = new Shooter(hardwareMap);
-
+        led = new Leds(hardwareMap);
 
     }
 
-
+    public double deadband (double value){
+        if (Math.abs(value)>0.1){
+            return value;
+        }
+        else return 0;
+    }
 
 
 
     @Override
     public void run() {
         super.run();
-        chasis.move(controlps4.getLeftY(),-controlps4.getRightX());
-
-        controlps4.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .whenActive(new InstantCommand(()-> shot.run(1)))
-                .whenInactive(new InstantCommand(()-> shot.stop()));
-
-        controlps4.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
-                .whenActive(new InstantCommand(()-> shot.run2(1)))
-                .whenInactive(new InstantCommand(()-> shot.stop2()));
-
-        telemetry.addData("Velocidad",shot.velocidad());
-        telemetry.update();
+        chasis.move(deadband(-controlps4.getLeftY()),deadband( controlps4.getLeftX()),deadband(controlps4.getRightX()));
 
         controlps4.getGamepadButton(GamepadKeys.Button.A)
-                .whenActive(new RunCommand(()-> shot.off()))
-                .whenInactive(new RunCommand(()-> shot.alto()));
+                .whenPressed(new InstantCommand(() -> chasis.llanta1()))
+                .whenInactive(new InstantCommand(() -> chasis.stop()));
+
+        controlps4.getGamepadButton(GamepadKeys.Button.B)
+                .whenPressed(new InstantCommand(() -> chasis.llanta2()))
+                .whenInactive(new InstantCommand(() -> chasis.stop()));
+
+        controlps4.getGamepadButton(GamepadKeys.Button.X)
+                .whenPressed(new InstantCommand(() -> chasis.llanta3()))
+                .whenInactive(new InstantCommand(() -> chasis.stop()));
+
+        controlps4.getGamepadButton(GamepadKeys.Button.Y)
+                .whenPressed(new InstantCommand(() -> chasis.llanta4()))
+                .whenInactive(new InstantCommand(() -> chasis.stop()));
 
 
 
+        controlps4.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
+                .whenPressed(new InstantCommand(() -> led.Verde()));
 
+        controlps4.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
+                .whenPressed(new InstantCommand(() -> led.Rojo()));
 
-
-
-
-
+        controlps4.getGamepadButton(GamepadKeys.Button.DPAD_UP)
+                .whenPressed(new InstantCommand(() -> led.Ambar()));
 
 
     }
